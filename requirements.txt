@@ -1,0 +1,9 @@
+opencv-contrib-python-headless
+numpy
+mysql-connector-python
+flask
+openpyxl
+pillow
+tkcalendar
+gunicorn
+

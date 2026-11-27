@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Teacher Login - Smart Attendance System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v=3) }}"/>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f1f5f9; color: #0f172a; font-family: Arial, sans-serif; }
+    main { width: min(100%, 460px); padding: 32px; background: white; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 12px 36px #0f172a12; }
+    h1 { margin: 0 0 8px; font-size: 25px; }
+    p { color: #475569; line-height: 1.5; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 24px 0; }
+    .tabs button, form button { border: 0; border-radius: 9px; padding: 11px; font-weight: 700; cursor: pointer; }
+    .tabs button { background: #e2e8f0; color: #334155; }
+    .tabs button.active, form button { background: #0284c7; color: white; }
+    form { display: none; }
+    form.active { display: grid; gap: 14px; }
+    label { display: grid; gap: 6px; color: #334155; font-size: 14px; font-weight: 600; }
+    input { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; }
+    input:focus { outline: 2px solid #bae6fd; border-color: #0284c7; }
+    .notice { margin: 10px 0; padding: 11px; border-radius: 8px; background: #fff7ed; color: #9a3412; font-size: 14px; }
+    .hint { font-size: 12px; margin: -7px 0 0; }
+    .error { color: #b91c1c; }
+    .student-link { display: block; margin-top: 22px; color: #087f8c; font-size: 14px; font-weight: 700; text-align: center; }
+  </style>
+</head>
+<body class="teacher-login">
+  <main>
+    <img class="access-art" src="{{ url_for('static', filename='illustrations/attendance-scan.svg') }}" alt="Face recognition attendance illustration"/>
+    <h1>Smart Attendance System</h1>
+    <p>Teachers: sign in to take attendance or create an account to get started.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="notice {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="tabs" role="tablist" aria-label="Teacher account">
+      <button type="button" id="login-tab" class="active" onclick="showForm('login')">Teacher Login</button>
+      <button type="button" id="register-tab" onclick="showForm('register')">Register</button>
+    </div>
+
+    <form id="login-form" class="active" method="post" action="{{ url_for('teacher_access', next=request.args.get('next', '')) }}">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"/>
+      <input type="hidden" name="mode" value="login"/>
+      <label>Username
+        <input name="username" required autocomplete="username" maxlength="40"/>
+      </label>
+      <label>Password
+        <input type="password" name="password" required autocomplete="current-password"/>
+      </label>
+      <button type="submit">Login</button>
+    </form>
+
+    <form id="register-form" method="post" action="{{ url_for('teacher_access') }}">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"/>
+      <input type="hidden" name="mode" value="register"/>
+      <label>Teacher Name
+        <input name="full_name" required autocomplete="name" maxlength="100"/>
+      </label>
+      <label>Username
+        <input name="username" required autocomplete="username" minlength="3" maxlength="40" pattern="[A-Za-z0-9._-]+"/>
+      </label>
+      <p class="hint">Use 3-40 letters, numbers, dots, dashes or underscores.</p>
+      <label>Password
+        <input type="password" name="password" required autocomplete="new-password" minlength="8"/>
+      </label>
+      <label>Confirm Password
+        <input type="password" name="confirm_password" required autocomplete="new-password" minlength="8"/>
+      </label>
+      <p class="hint">Password must be at least 8 characters.</p>
+      <button type="submit">Create Teacher Account</button>
+    </form>
+    <a class="student-link" href="{{ url_for('student_access') }}">Are you a student? Check your attendance</a>
+  </main>
+
+  <script>
+    function showForm(mode) {
+      const login = mode === 'login';
+      document.getElementById('login-form').classList.toggle('active', login);
+      document.getElementById('register-form').classList.toggle('active', !login);
+      document.getElementById('login-tab').classList.toggle('active', login);
+      document.getElementById('register-tab').classList.toggle('active', !login);
+    }
+    {% if request.method == 'POST' and request.form.get('mode') == 'register' %}
+    showForm('register');
+    {% endif %}
+  </script>
+</body>
+</html>

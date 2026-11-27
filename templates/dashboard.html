@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Smart Attendance System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v=3) }}"/>
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; --ink: #17324d; --muted: #577086; --teal: #087f8c; --blue: #3568c0; --line: #dce8ef; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 8% 0%, #d8f3ef 0, transparent 34%), radial-gradient(ellipse at 100% 10%, #fff0cf 0, transparent 30%), #f3f7fb; color: var(--ink); font-family: Arial, sans-serif; }
+    header, main { width: min(1160px, calc(100% - 32px)); margin: auto; }
+    header { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; padding: 14px 22px; border: 1px solid #dbe9ed; border-radius: 20px; background: linear-gradient(110deg, #ffffff 15%, #f0fbfa 100%); box-shadow: 0 12px 32px #234e6412; }
+    h1 { display: flex; align-items: center; gap: 11px; margin: 0; color: #126b78; font-size: 24px; letter-spacing: -.4px; }
+    h1 img { width: 44px; height: 44px; border-radius: 14px; box-shadow: 0 5px 12px #087f8c26; }
+    h1 a { display: inline-flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; }
+    h2 { margin: 0 0 14px; color: #1f4864; font-size: 19px; }
+    h3 { color: #25556a; }
+    p { color: var(--muted); line-height: 1.55; }
+    .teacher { display: flex; align-items: center; gap: 12px; color: #31556a; font-weight: 700; }
+    button, .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 11px; background: linear-gradient(120deg, #078b8e, #2877be); color: white; padding: 12px 17px; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; box-shadow: 0 5px 13px #087f8c26; transition: transform .15s ease, box-shadow .15s ease; }
+    button:hover, .button:hover { transform: translateY(-1px); box-shadow: 0 7px 14px #087f8c2b; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #f4bd55; outline-offset: 2px; }
+    button.secondary, .button.secondary { border: 1px solid #c9dce4; background: #fff; color: #315b71; box-shadow: none; }
+    button.secondary:hover { background: #effafa; }
+    button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    main { display: grid; gap: 20px; padding: 22px 0 50px; }
+    .status, .card { border: 1px solid var(--line); border-radius: 20px; padding: 24px; background: #fff; box-shadow: 0 12px 32px #234e640d; }
+    .status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; color: #286171; background: linear-gradient(100deg, #e5f7f1, #eaf4ff); font-weight: 700; }
+    .status span { display: inline-flex; align-items: center; gap: 9px; }
+    .status span::before { width: 9px; height: 9px; border-radius: 50%; background: #24aa76; content: ""; box-shadow: 0 0 0 4px #24aa761c; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 13px; }
+    .teacher-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 13px; }
+    .teacher-action { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 14px; min-height: 112px; padding: 18px; border: 1px solid #dce8ef; border-radius: 18px; color: #244a61; text-decoration: none; box-shadow: 0 6px 18px #234e640d; transition: transform .15s ease, box-shadow .15s ease; }
+    .teacher-action img { width: 56px; height: 56px; padding: 11px; border-radius: 17px; background: #ffffffc9; }
+    .teacher-action div { display: grid; gap: 6px; }
+    .teacher-action:hover { transform: translateY(-2px); box-shadow: 0 10px 22px #234e6418; }
+    .teacher-action[aria-current="page"] { outline: 2px solid #087f8c; outline-offset: 2px; box-shadow: 0 9px 22px #087f8c20; }
+    .teacher-action strong { display: block; font-size: 17px; }
+    .teacher-action span { color: #577086; font-size: 13px; line-height: 1.45; }
+    .teacher-action.take { background: linear-gradient(130deg, #e1f7ed, #f4fcf8); border-color: #c8ebda; }
+    .teacher-action.register { background: linear-gradient(130deg, #e8efff, #f6f8ff); border-color: #d4dfff; }
+    .teacher-action.view { background: linear-gradient(130deg, #fff3df, #fffaf0); border-color: #f3e1bd; }
+    .page-hero { display: grid; grid-template-columns: 1.15fr minmax(260px, .85fr); align-items: center; gap: 24px; overflow: hidden; min-height: 220px; border: 1px solid #dce8ef; border-radius: 22px; padding: 24px 30px; box-shadow: 0 12px 32px #234e6410; }
+    .page-hero.take { background: linear-gradient(115deg, #effbf5, #e5f5f6); }
+    .page-hero.register { background: linear-gradient(115deg, #f0f3ff, #e9edff); }
+    .page-hero.view { background: linear-gradient(115deg, #fff9ec, #fff0da); }
+    .page-hero-copy { max-width: 560px; }
+    .page-hero h2 { margin: 8px 0 9px; color: #173e5a; font-size: clamp(25px, 4vw, 36px); letter-spacing: -.8px; }
+    .page-hero p { margin: 0; max-width: 520px; }
+    .page-hero img { display: block; justify-self: end; width: min(100%, 350px); height: auto; filter: drop-shadow(0 12px 18px #17324d1a); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: #087f8c; font-size: 12px; font-weight: 800; letter-spacing: 1.7px; text-transform: uppercase; }
+    .eyebrow::before { width: 21px; height: 2px; background: currentColor; content: ""; }
+    .section-title { display: flex; align-items: center; gap: 11px; }
+    .section-title img { width: 35px; height: 35px; padding: 6px; border-radius: 11px; background: #e4f6ef; }
+    .stat { min-height: 94px; padding: 17px; border: 1px solid transparent; border-radius: 14px; color: #35546a; font-size: 14px; font-weight: 700; box-shadow: 0 5px 16px #234e640c; }
+    .stat:nth-child(1) { background: #e7f0ff; border-color: #d4e3ff; }
+    .stat:nth-child(2) { background: #e2f7ec; border-color: #ccefdc; }
+    .stat:nth-child(3) { background: #fff0e9; border-color: #ffe0d2; }
+    .stat:nth-child(4) { background: #fff7dc; border-color: #f7eab9; }
+    .stat strong { display: block; margin-top: 8px; color: #1d5270; font-size: 28px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+    #take-attendance { border-top: 4px solid #22a898; background: linear-gradient(135deg, #fff 70%, #effbf8); }
+    #attendance { border-top: 4px solid #e8ae3c; }
+    .grid > .card:first-child { border-top: 4px solid #6684db; }
+    .grid > .card:last-child { border-top: 4px solid #ec8d65; }
+    form.fields { display: grid; gap: 12px; }
+    label { display: grid; gap: 6px; color: #31546a; font-weight: 700; font-size: 14px; }
+    input, select { width: 100%; padding: 11px; border: 1px solid #cadbe4; border-radius: 9px; background: #fbfdff; color: #203c52; font: inherit; }
+    input:focus, select:focus { border-color: #159a9a; outline: 2px solid #c2f0e7; }
+    .help { margin: -4px 0 0; color: #668094; font-size: 13px; }
+    .notice { padding: 12px 15px; border: 1px solid #c9efdd; border-radius: 10px; background: #eaf9f0; color: #176b4c; }
+    .notice.error, .notice.warning { border-color: #ffdfb3; background: #fff4df; color: #8b4b0d; }
+    .table-wrap { overflow-x: auto; border: 1px solid #e1ebef; border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+    th, td { padding: 11px 9px; border-bottom: 1px solid #e5edf1; }
+    th { background: #edf6f7; color: #355a6d; }
+    tbody tr:nth-child(even) { background: #f8fbfd; }
+    tbody tr:hover { background: #eff9f7; }
+    .student-photo { width: 44px; height: 44px; border: 2px solid #cde9e4; border-radius: 50%; object-fit: cover; background: #e2e8f0; vertical-align: middle; }
+    .empty { color: #668094; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    .sample-upload { min-width: 160px; max-width: 220px; margin-top: 6px; font-size: 12px; }
+    .section-heading { display: flex; align-items: center; gap: 10px; margin: 22px 0 10px; padding: 10px 13px; border-radius: 9px; background: linear-gradient(90deg, #eaf5ff, #f6f9fd); }
+    .section-heading .help { margin: 0; padding: 4px 9px; border-radius: 20px; background: #dff4e9; color: #236c4f; font-weight: 700; }
+    .attendance-status { display: inline-block; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .attendance-status.present { background: #dcf5e6; color: #176b45; }
+    .attendance-status.absent { background: #ffebe5; color: #a44732; }
+    .attendance-status.previous { background: #fff4df; color: #8b6416; }
+    #camera-view { display: block; width: 100%; max-height: 600px; border: 3px solid #6fe2c0; border-radius: 17px; background: #102e48; object-fit: contain; }
+    .camera-shell { position: relative; overflow: hidden; margin: 18px 0; border: 1px solid #183e59; border-radius: 20px; padding: 12px; background: linear-gradient(145deg, #102a40, #183e54); box-shadow: 0 16px 34px #102a4030; }
+    .camera-topline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 3px 12px; color: #dcfff5; font-size: 13px; font-weight: 700; }
+    .live-indicator { display: inline-flex; align-items: center; gap: 8px; color: #a7ffde; letter-spacing: 1px; text-transform: uppercase; }
+    .live-indicator::before { width: 9px; height: 9px; border-radius: 50%; background: #4df0a9; content: ""; box-shadow: 0 0 0 5px #4df0a926; animation: pulse 1.7s infinite; }
+    .scan-frame { position: absolute; inset: 56px 24px 24px; pointer-events: none; }
+    .scan-frame::before { position: absolute; inset: 10% 23%; border: 2px solid #8bffdb9c; border-radius: 46% 46% 42% 42%; content: ""; }
+    .scan-frame::after { position: absolute; top: 30%; right: 20%; left: 20%; height: 2px; background: linear-gradient(90deg, transparent, #8bffdb, transparent); content: ""; box-shadow: 0 0 16px #8bffdb; animation: scan 3s ease-in-out infinite alternate; }
+    .scan-caption { margin: 12px 3px 2px; color: #c7e8e2; font-size: 13px; }
+    .desktop-camera { margin-top: 16px; border: 1px solid #dce8ef; border-radius: 15px; background: #f8fbfd; }
+    .desktop-camera summary { padding: 15px 17px; color: #315b71; font-weight: 700; cursor: pointer; }
+    .desktop-camera[open] { padding-bottom: 6px; }
+    .desktop-camera[open] summary { margin-bottom: 4px; }
+    .camera-shell { margin: 10px; }
+    .empty-art { display: block; width: min(100%, 230px); height: auto; margin: 12px auto 4px; }
+    .table-wrap { box-shadow: 0 6px 18px #234e6408; }
+    @keyframes scan { from { transform: translateY(-20px); } to { transform: translateY(85px); } }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 8px #4df0a90a; } }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) { .page-hero { grid-template-columns: 1fr minmax(150px, .7fr); gap: 12px; padding: 22px; } .page-hero img { width: min(100%, 250px); } }
+    @media (max-width: 520px) { header { align-items: flex-start; margin-top: 10px; padding: 15px; } h1 { font-size: 20px; } .teacher { flex-direction: column; align-items: flex-end; font-size: 13px; } main { padding-top: 13px; } .status, .card { padding: 16px; } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } .stat { padding: 13px; font-size: 12px; } .stat strong { font-size: 23px; } }
+    @media (max-width: 520px) { header { align-items: center; } h1 { gap: 8px; font-size: 17px; } h1 a { gap: 8px; } h1 img { width: 38px; height: 38px; } .teacher { gap: 7px; } .teacher .button, .teacher button { padding: 9px 11px; font-size: 12px; } .teacher-actions { grid-template-columns: 1fr; } .teacher-action { min-height: 88px; } .page-hero { grid-template-columns: 1fr; gap: 8px; padding: 20px; } .page-hero img { justify-self: center; width: min(100%, 230px); max-height: 145px; } .page-hero h2 { font-size: 27px; } .section-title { align-items: flex-start; } .scan-frame { inset: 54px 20px 24px; } .teacher-actions { min-width: 0; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body class="teacher-dashboard">
+  <header>
+    <h1><a href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='illustrations/attendance-logo.svg') }}" alt=""/>Smart Attendance System</a></h1>
+    <div class="teacher">
+      <span>{{ teacher_name }}</span>
+      <a class="button secondary" href="{{ url_for('student_access') }}">Student login</a>
+      <form action="{{ url_for('teacher_logout') }}" method="post">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"/>
+        <button class="secondary" type="submit">Logout</button>
+      </form>
+    </div>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="notice {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <section class="status" aria-label="System status">
+      <span>Database: {{ db_status.label }}</span>
+      <span>Face recognition: {{ "Ready" if model_trained else "Not set up" }}</span>
+    </section>
+
+    <nav class="teacher-actions" aria-label="Teacher tasks">
+      <a class="teacher-action take" href="{{ url_for('index', page='take-attendance', attendance_date=selected_date, subject=selected_subject) }}" {% if page == 'take-attendance' %}aria-current="page"{% endif %}>
+        <img src="{{ url_for('static', filename='illustrations/attendance-scan.svg') }}" alt=""/>
+        <div><strong>Take Attendance</strong><span>Scan faces and mark the class.</span></div>
+      </a>
+      <a class="teacher-action register" href="{{ url_for('index', page='register-student') }}" {% if page == 'register-student' %}aria-current="page"{% endif %}>
+        <img src="{{ url_for('static', filename='illustrations/student-enrollment.svg') }}" alt=""/>
+        <div><strong>Register Student</strong><span>Add a student profile and face photos.</span></div>
+      </a>
+      <a class="teacher-action view" href="{{ url_for('index', page='view-attendance', attendance_date=selected_date, subject=selected_subject) }}" {% if page == 'view-attendance' %}aria-current="page"{% endif %}>
+        <img src="{{ url_for('static', filename='illustrations/attendance-report.svg') }}" alt=""/>
+        <div><strong>View Attendance</strong><span>Explore class and subject reports.</span></div>
+      </a>
+    </nav>
+
+    {% if page == 'take-attendance' %}
+      <section class="page-hero take">
+        <div class="page-hero-copy">
+          <span class="eyebrow">Smart face recognition</span>
+          <h2>Attendance, at a glance.</h2>
+          <p>Choose a subject, date, and section. The camera scans student faces and checks them in automatically.</p>
+        </div>
+        <img src="{{ url_for('static', filename='illustrations/attendance-scan.svg') }}" alt="Illustration of face recognition scanning a student"/>
+      </section>
+    {% elif page == 'register-student' %}
+      <section class="page-hero register">
+        <div class="page-hero-copy">
+          <span class="eyebrow">Build your class roster</span>
+          <h2>Every student, ready to be recognized.</h2>
+          <p>Save each student's details and clear face photos. You can use a webcam or choose photos from the gallery.</p>
+        </div>
+        <img src="{{ url_for('static', filename='illustrations/student-enrollment.svg') }}" alt="Illustration of a student profile with saved face photo"/>
+      </section>
+    {% elif page == 'view-attendance' %}
+      <section class="page-hero view">
+        <div class="page-hero-copy">
+          <span class="eyebrow">Attendance insights</span>
+          <h2>See the whole class picture.</h2>
+          <p>Review present and absent records by section, subject, and date, or download a CSV report.</p>
+        </div>
+        <img src="{{ url_for('static', filename='illustrations/attendance-report.svg') }}" alt="Illustration of a colorful attendance report chart"/>
+      </section>
+    {% endif %}
+
+    {% if page == 'home' %}
+      <section class="dashboard-welcome">
+        <div><span class="eyebrow">YOUR CLASSROOM, AT A GLANCE</span><h2>Welcome back, {{ teacher_name }}.</h2><p>Attendance, face scanning and student profiles—all in one place.</p></div>
+        <img src="{{ url_for('static', filename='illustrations/attendance-scan.svg') }}" alt="Illustration of face scanning for attendance"/>
+      </section>
+      <section class="stats" aria-label="Attendance summary">
+        <div class="stat">Students registered<strong>{{ user_count }}</strong></div>
+        <div class="stat">Students present in {{ selected_subject or "selected subject" }}<strong>{{ today_count }}</strong></div>
+        <div class="stat">Students absent in {{ selected_subject or "selected subject" }}<strong>{{ absent_count }}</strong></div>
+        <div class="stat">{{ selected_subject or "Selected subject" }} records on {{ selected_date }}<strong>{{ today_record_count }}</strong></div>
+      </section>
+      <section class="card">
+        <h2 class="section-title"><img src="{{ url_for('static', filename='illustrations/attendance-logo.svg') }}" alt=""/>Teacher Dashboard</h2>
+        <p>Choose Take Attendance, Register Student, or View Attendance above to open that page.</p>
+      </section>
+    {% endif %}
+
+    {% if page == 'take-attendance' %}
+    <section class="card" id="take-attendance">
+      <h2 class="section-title"><img src="{{ url_for('static', filename='illustrations/attendance-scan.svg') }}" alt=""/>Take Attendance</h2>
+      <p>Select a date and section, then keep this page open while students are checked with the laptop webcam. You can take attendance for today or a past date; finish the session to mark everyone else in the section Absent.</p>
+      <form class="fields" action="{{ url_for('index') }}" method="get">
+        <input type="hidden" name="page" value="take-attendance"/>
+        <label>Attendance date
+          <input type="date" name="attendance_date" value="{{ selected_date }}" max="{{ today_date }}" required/>
+        </label>
+        <label>Subject
+          <select name="subject" required>
+            {% for subject in subjects %}
+              <option value="{{ subject }}" {% if subject == selected_subject %}selected{% endif %}>{{ subject }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button class="secondary" type="submit">View Date</button>
+      </form>
+      {% if unassigned_subjects %}
+        <section class="notice" aria-label="Unassigned subjects">
+          <strong>Subjects without a teacher</strong>
+          <p>Claim a subject only if you teach it. Once claimed, only your teacher account can take or retake its attendance.</p>
+          {% for subject in unassigned_subjects %}
+            <form class="fields" action="{{ url_for('claim_subject') }}" method="post">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"/>
+              <input type="hidden" name="subject_name" value="{{ subject }}"/>
+              <input type="hidden" name="attendance_date" value="{{ selected_date }}"/>
+              <span>{{ subject }}</span>
+              <button class="secondary" type="submit">I teach this subject — Claim</button>
+            </form>
+          {% endfor %}
+        </section>
+      {% endif %}
+      <form class="fields" action="{{ url_for('add_subject') }}" method="post">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"/>
+        <input type="hidden" name="page" value="take-attendance"/>
+        <input type="hidden" name="attendance_date" value="{{ selected_date }}"/>
+        <label>Add a subject to the shared list
+          <input name="subject_name" required maxlength="100" placeholder="For example, Mathematics"/>
+        </label>
+        <button class="secondary" type="submit">Add Subject</button>
+      </form>
+      {% if active_session %}
+        <p class="notice">Attendance session open for Section {{ active_session.section }} — {{ active_session.subject }} — {{ selected_date }}. The laptop webcam scanner is ready below.</p>
+        <details class="desktop-camera" id="desktop-camera" open>
+          <summary>Laptop webcam face scanner</summary>
+          <div class="camera-shell">
+            <div class="camera-topline"><span class="live-indicator">Live face scan</span><span>Section {{ active_session.section }} · {{ active_session.subject }}</span></div>
+            <img id="camera-view" alt="Live face scanning camera for Section {{ active_session.section }}"/>
+            <div class="scan-frame" aria-hidden="true"></div>
+            <p class="scan-caption">Look toward the camera. Keep one face in view and allow a moment for recognition.</p>
+          </div>
+          <p class="notice error" id="camera-error" hidden>The computer camera feed could not be loaded. Check that the app is running and no other program is using the webcam.</p>
+        </details>
+        <form action="{{ url_for('finish_section_attendance') }}" method="post" onsubmit="return confirm('Finish {{ active_session.subject }} attendance for Section {{ active_session.section }} on {{ selected_date }} and mark every unrecognised student absent?')">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"/>
+          <input type="hidden" name="page" value="view-attendance"/>
+          <input type="hidden" name="session_id" value="{{ active_session.id }}"/>
+          <input type="hidden" name="attendance_date" value="{{ selected_date }}"/>
+          <button type="submit">Finish Attendance and Mark Absentees</button>
+        </form>
+      {% else %}
+        <form class="fields" action="{{ url_for('start_section_attendance') }}" method="post">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"/>
+          <input type="hidden" name="page" value="take-attendance"/>
+          <input type="hidden" name="attendance_date" value="{{ selected_date }}"/>
+          <label>Subject to take attendance for
+            <select name="subject" required>
+              <option value="">Choose a subject</option>
+              {% for subject in subjects %}
+                <option value="{{ subject }}" {% if subject == selected_subject %}selected{% endif %}>{{ subject }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Section to take attendance for
+            <select name="section" required>
+              {% for section in sections %}
+                <option value="{{ section }}">Section {{ section }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <button type="submit" {% if not model_trained %}disabled title="Register students and capture face photos first"{% endif %}>Start Face Scan</button>
+        </form>
+        {% for section, completed_session_id in completed_sessions.items() %}
+          <p class="help">{{ selected_subject }} attendance for Section {{ section }} is already finished on {{ selected_date }}.</p>
+          <form action="{{ url_for('retake_section_attendance') }}" method="post" onsubmit="return confirm('Reopen Section {{ section }} attendance? Existing Present check-ins and prior absence history will be kept. A new final attendance result will be added when you finish again.')">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"/>
+            <input type="hidden" name="session_id" value="{{ completed_session_id }}"/>
+            <button class="secondary" type="submit">Retake Section {{ section }} Attendance</button>
+          </form>
+        {% endfor %}
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if page == 'register-student' %}
+    <div class="grid">
+      <section class="card" id="register-student">
+        <h2 class="section-title"><img src="{{ url_for('static', filename='illustrations/student-enrollment.svg') }}" alt=""/>Register Student</h2>
+        <p>Enter the student's details, then use the webcam or select clear face photos from the gallery.</p>
+        <form class="fields" action="{{ url_for('add_person') }}" method="post" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"/>
+          <label>Student Name
+            <input name="name" required maxlength="100" placeholder="For example, Neeraj Kumar"/>
+          </label>
+          <label>Roll Number
+            <input name="roll_no" required maxlength="30" pattern="[A-Za-z0-9/-]+" placeholder="For example, 22SW056"/>
+          </label>
+          <label>CNIC
+            <input name="cnic" required inputmode="numeric" pattern="[0-9]{5}-?[0-9]{7}-?[0-9]{1}" minlength="13" maxlength="15" placeholder="For example, 12345-1234567-1"/>
+          </label>
+          <label>Section
+            <select name="section" required>
+              {% for section in sections %}
+                <option value="{{ section }}">Section {{ section }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Face photo method
+            <select id="capture-method" name="capture_method" required>
+              <option value="camera">Use webcam connected to this computer</option>
+              <option value="gallery">Choose face photos from this laptop</option>
+            </select>
+          </label>
+          <label id="gallery-photos-field" hidden>Choose face photo(s)
+            <input id="gallery-photos" type="file" name="face_images" accept="image/jpeg,image/png,image/webp" capture="user" multiple/>
+          </label>
+          <p class="help" id="capture-help">The webcam connected to the app computer will guide face capture.</p>
+          <button type="submit">Save Student and Face Photos</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title"><img src="{{ url_for('static', filename='illustrations/student-enrollment.svg') }}" alt=""/>Student List</h2>
+        {% if not students %}<img class="empty-art" src="{{ url_for('static', filename='illustrations/student-enrollment.svg') }}" alt="Student registration illustration"/>{% endif %}
+        <p>Student name, roll number, CNIC, and section are locked after registration. Only face photos can be replaced.</p>
+        {% if students %}
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Photo</th><th>Name</th><th>Roll number</th><th>Section</th><th>Face photos</th></tr></thead>
+              <tbody>
+                {% for student in students %}
+                  <tr>
+                    <td><img class="student-photo" src="{{ url_for('get_avatar', emp_id=student.id) }}" alt="Face photo of {{ student.name }}" width="44" height="44" loading="lazy"/></td>
+                    <td>{{ student.name }}</td>
+                    <td>{{ student.roll_no or "Not entered" }}</td>
+                    <td>Section {{ student.section }}</td>
+                    <td>
+                      <span>{{ "Saved" if student.face_data_saved else "Not saved" }}</span>
+                      <form action="{{ url_for('replace_face_photos', student_id=student.id) }}" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"/>
+                        <label class="sample-upload">Choose replacement face photos
+                          <input type="file" name="face_images" accept="image/jpeg,image/png,image/webp" capture="user" multiple required/>
+                        </label>
+                        <p class="help">This replaces the saved face photos only. Student details and attendance stay unchanged.</p>
+                        <button class="secondary" type="submit">Replace face photos</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="empty">No students are registered yet.</p>
+        {% endif %}
+      </section>
+    </div>
+    {% endif %}
+
+    {% if page == 'view-attendance' %}
+    <section class="card" id="attendance">
+      <h2 class="section-title"><img src="{{ url_for('static', filename='illustrations/attendance-report.svg') }}" alt=""/>{{ selected_subject or "Subject" }} attendance for {{ selected_date }}</h2>
+      <p>Attendance is saved separately for each subject and selected date.</p>
+      <form class="fields" action="{{ url_for('index') }}" method="get">
+        <input type="hidden" name="page" value="view-attendance"/>
+        <label>Attendance date
+          <input type="date" name="attendance_date" value="{{ selected_date }}" max="{{ today_date }}" required/>
+        </label>
+        <label>Subject
+          <select name="subject" required>
+            {% for subject in subjects %}
+              <option value="{{ subject }}" {% if subject == selected_subject %}selected{% endif %}>{{ subject }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button class="secondary" type="submit">View Attendance</button>
+        <a class="button secondary" href="{{ url_for('export_csv') }}">Download CSV</a>
+      </form>
+      {% for section in sections %}
+        {% set section_records = today_attendances | selectattr('section', 'equalto', section) | list %}
+        <h3 class="section-heading">Section {{ section }} <span class="help">{{ section_counts[section] }} present</span></h3>
+        {% if section_records %}
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Student</th><th>Date and time</th><th>Subject</th><th>Status</th></tr></thead>
+              <tbody>
+                {% for record in section_records %}
+                  <tr>
+                    <td>{{ record.name }}{% if record.roll_no %} ({{ record.roll_no }}){% endif %}</td>
+                    <td>{{ record.timestamp }}</td>
+                    <td>{{ selected_subject }}</td>
+                    <td><span class="attendance-status {{ 'present' if record.status == 'Present' else 'absent' if record.status == 'Absent' else 'previous' }}">{{ record.status }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="empty">No {{ selected_subject or "subject" }} attendance recorded for Section {{ section }} on {{ selected_date }}.</p>
+        {% endif %}
+      {% endfor %}
+    </section>
+    {% endif %}
+  </main>
+
+  <script>
+    const captureMethod = document.getElementById('capture-method');
+    if (captureMethod) {
+      const galleryPhotosField = document.getElementById('gallery-photos-field');
+      const galleryPhotos = document.getElementById('gallery-photos');
+      const captureHelp = document.getElementById('capture-help');
+      function updateCaptureMethod() {
+        const useGallery = captureMethod.value === 'gallery';
+        galleryPhotosField.hidden = !useGallery;
+        galleryPhotos.required = useGallery;
+        captureHelp.textContent = useGallery
+          ? 'Choose 1 to 5 clear JPG, PNG, or WebP face photos saved on this laptop. Each photo should show one student face; brighter, front-facing photos improve recognition.'
+          : "Use the student's real name. The webcam connected to the app computer will guide face capture.";
+      }
+      captureMethod.addEventListener('change', updateCaptureMethod);
+      updateCaptureMethod();
+    }
+
+    {% if active_session %}
+      const desktopCamera = document.getElementById('desktop-camera');
+      const cameraView = document.getElementById('camera-view');
+      if (desktopCamera.open) {
+        cameraView.src = '{{ url_for("video_feed", session_id=active_session.id) }}';
+      }
+      desktopCamera.addEventListener('toggle', function () {
+        if (desktopCamera.open) {
+          cameraView.src = '{{ url_for("video_feed", session_id=active_session.id) }}';
+        } else {
+          cameraView.removeAttribute('src');
+        }
+      });
+      cameraView.addEventListener('error', function () {
+        document.getElementById('camera-error').hidden = false;
+      });
+    {% endif %}
+  </script>
+</body>
+</html>

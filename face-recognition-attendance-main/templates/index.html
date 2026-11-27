@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Face Recognition Panel Updated</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto&display=swap">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            justify-content: space-around;
+            background: #f2f2f2;
+            padding: 30px;
+            flex-wrap: wrap;
+        }
+        .panel {
+            background: #e6e6e6;
+            padding: 20px;
+            border-radius: 12px;
+            width: 45%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h2 {
+            background: #004d66;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #ccc;
+        }
+        tr:hover {
+            background-color: #f0f8ff;
+        }
+        input, button {
+            padding: 10px;
+            margin: 10px 0;
+            width: 100%;
+            border-radius: 6px;
+        }
+        input {
+            border: 1px solid #ccc;
+        }
+        .btn {
+            background: #004d66;
+            color: white;
+            border: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            background-color: #007a99;
+            transform: scale(1.02);
+        }
+        .delete-btn {
+            background-color: crimson;
+            padding: 4px 10px;
+            border: none;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+            transition: all 0.3s ease;
+        }
+        .delete-btn:hover {
+            background-color: darkred;
+            transform: scale(1.05);
+        }
+        .flash-message {
+            width: 90%;
+            margin: 10px auto;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        .flash-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .flash-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .flash-error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .details {
+            display: none;
+            background: #fff;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.1);
+        }
+        .user-row {
+            cursor: pointer;
+            font-weight: bold;
+        }
+        @media (max-width: 1000px) {
+            .panel {
+                width: 90%;
+            }
+        }
+    </style>
+    <script>
+        function toggleDetails(id) {
+            var elem = document.getElementById('details-' + id);
+            elem.style.display = elem.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</head>
+<body>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash-message flash-{{ category }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="panel">
+        <h2>
+            Today's Attendance
+    <div style="display: flex; gap: 10px;">
+        <form action="/start_recognition" method="post">
+            <button type="submit" class="btn">Take Attendance ✅</button>
+        </form>
+        <form action="/" method="get">
+            <button type="submit" class="btn" style="background-color: #ffaa00;">Refresh ♻️</button>
+        </form>
+    </div>
+        </h2>
+        <table>
+            <tr><th>#</th><th>Name</th><th>Show Details</th></tr>
+            {% for person in unique_attendees %}
+            <tr class="user-row" onclick="toggleDetails('{{ loop.index }}')">
+                <td>{{ loop.index }}</td>
+                <td>{{ person }}</td>
+                <td>Click to toggle</td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                    <div class="details" id="details-{{ loop.index }}">
+                        <table>
+                            <tr><th>S No</th><th>Name</th><th>ID</th><th>Time</th></tr>
+                            {% for att in attendances if att[1] == person %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ att[1] }}</td>
+                                <td>{{ att[0] }}</td>
+                                <td>{{ att[3] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="panel">
+        <h2>Add New User 👤</h2>
+        <form action="/add_person" method="post">
+            <input type="text" name="name" placeholder="Enter New User Name*" required>
+            <button type="submit" class="btn">Add New User</button>
+        </form>
+
+        <form action="/save_to_sql" method="post">
+            <button type="submit" class="btn">Save System and Train 📚</button>
+        </form>
+
+        <p><b>Total Registered Users:</b> {{ user_count }}</p>
+
+        <h3>👥 User List:</h3>
+        <ul>
+            {% for name in employees %}
+            <li>
+                {{ name }}
+                <form action="/delete_user" method="post" style="display:inline;" onsubmit="return confirm('‘{{ name }}’ adlı kullanıcıyı silmek istiyor musunuz?')">
+                    <input type="hidden" name="name" value="{{ name }}">
+                    <button type="submit" class="delete-btn">Delete User 🗑️</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

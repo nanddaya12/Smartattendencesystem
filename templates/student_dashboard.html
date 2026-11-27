@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>My Attendance - Smart Attendance System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v=3) }}"/>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(ellipse at 8% 0%, #d8f3ef 0, transparent 34%), radial-gradient(ellipse at 100% 10%, #fff0cf 0, transparent 30%), #f3f7fb; color: #17324d; font-family: Arial, sans-serif; }
+    header, main { width: min(1000px, calc(100% - 32px)); margin: auto; }
+    header { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; padding: 14px 20px; border: 1px solid #dbe9ed; border-radius: 16px; background: linear-gradient(110deg, #fff, #f0fbfa); box-shadow: 0 8px 24px #234e6410; }
+    h1 { margin: 0; color: #126b78; font-size: 23px; }
+    h2 { margin: 0 0 16px; color: #1f4864; font-size: 19px; }
+    p { color: #577086; line-height: 1.5; }
+    button { border: 0; border-radius: 9px; padding: 10px 14px; background: linear-gradient(120deg, #078b8e, #2877be); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    main { display: grid; gap: 18px; padding: 20px 0 40px; }
+    .card { padding: 21px; border: 1px solid #dce8ef; border-radius: 15px; background: #fff; box-shadow: 0 8px 24px #234e640d; }
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .tile { padding: 17px; border: 1px solid #d4e3ff; border-radius: 12px; background: #e7f0ff; color: #35546a; font-weight: 700; }
+    .tile:nth-child(2) { border-color: #ccefdc; background: #e2f7ec; }
+    .tile:nth-child(3) { border-color: #ffe0d2; background: #fff0e9; }
+    .tile strong { display: block; margin-top: 6px; color: #1d5270; font-size: 26px; }
+    .table-wrap { overflow-x: auto; border: 1px solid #e1ebef; border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid #e5edf1; }
+    th { background: #edf6f7; color: #355a6d; }
+    tbody tr:nth-child(even) { background: #f8fbfd; }
+    .badge { display: inline-block; padding: 5px 10px; border-radius: 20px; background: #dcf5e6; color: #176b45; font-size: 12px; font-weight: 700; }
+    .badge.absent { background: #ffebe5; color: #a44732; }
+    .empty { padding: 16px; border-radius: 10px; background: #f1f8fb; color: #577086; }
+    [hidden] { display: none !important; }
+    @media (max-width: 560px) { header { align-items: flex-start; padding: 14px; } h1 { font-size: 19px; } header span { max-width: 155px; } .card { padding: 16px; } .summary { grid-template-columns: 1fr; gap: 8px; } }
+  </style>
+</head>
+<body class="student-dashboard">
+  <header>
+    <div>
+      <h1>My Attendance</h1>
+      <span>{{ student_name }} · Roll {{ roll_no }} · Section {{ section }}</span>
+    </div>
+    <form action="{{ url_for('student_logout') }}" method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"/>
+      <button type="submit">Sign out</button>
+    </form>
+  </header>
+  <main>
+    <section class="student-welcome">
+      <div><span class="eyebrow">YOUR CLASSROOM OVERVIEW</span><h2>Your attendance, all in one place.</h2><p>Check your attendance history and keep track of your progress.</p></div>
+      <img src="{{ url_for('static', filename='illustrations/attendance-report.svg') }}" alt="Illustration of an attendance report"/>
+    </section>
+    <section class="summary" aria-label="Attendance summary">
+      <div class="tile">Attendance records<strong>{{ attendance_records|length }}</strong></div>
+      <div class="tile">Present<strong>{{ present_count }}</strong></div>
+      <div class="tile">Absent<strong>{{ absent_count }}</strong></div>
+    </section>
+    <section class="card">
+      <h2>My attendance history</h2>
+      <p>This page shows attendance records for your student account only.</p>
+      {% if attendance_records %}
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date and time</th><th>Subject</th><th>Section</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for record in attendance_records %}
+                <tr>
+                  <td>{{ record.timestamp }}</td>
+                  <td>{{ record.subject }}</td>
+                  <td>Section {{ record.section }}</td>
+                  <td><span class="badge {{ 'absent' if record.status == 'Absent' else '' }}">{{ record.status }}</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty">There are no attendance records for your account yet. Ask your teacher if you think this is a mistake.</div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

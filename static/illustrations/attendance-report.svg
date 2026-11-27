@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="25" y1="19" x2="414" y2="286" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A86138"/>
+      <stop offset="1" stop-color="#E6A941"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="424" height="284" rx="34" fill="url(#bg)"/>
+  <circle cx="368" cy="62" r="37" fill="#FFF0B7" fill-opacity=".22"/>
+  <circle cx="70" cy="245" r="49" fill="#FFE0CE" fill-opacity=".2"/>
+  <rect x="89" y="42" width="262" height="216" rx="19" fill="#fff" fill-opacity=".97"/>
+  <path d="M125 82h87" stroke="#D4DEE8" stroke-linecap="round" stroke-width="10"/>
+  <path d="M125 104h51" stroke="#E3EAF0" stroke-linecap="round" stroke-width="7"/>
+  <rect x="125" y="133" width="39" height="91" rx="8" fill="#70CFA4"/>
+  <rect x="178" y="162" width="39" height="62" rx="8" fill="#F1BD61"/>
+  <rect x="231" y="116" width="39" height="108" rx="8" fill="#7188E7"/>
+  <rect x="284" y="143" width="39" height="81" rx="8" fill="#E98170"/>
+  <path d="m126 123 52-22 53 7 51-31 40 17" stroke="#B5773B" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+  <circle cx="126" cy="123" r="5" fill="#B5773B"/>
+  <circle cx="178" cy="101" r="5" fill="#B5773B"/>
+  <circle cx="231" cy="108" r="5" fill="#B5773B"/>
+  <circle cx="282" cy="77" r="5" fill="#B5773B"/>
+  <circle cx="322" cy="93" r="5" fill="#B5773B"/>
+  <text x="220" y="278" fill="#FFF8E6" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="2" text-anchor="middle">CLEAR, SUBJECT-WISE REPORTS</text>
+</svg>

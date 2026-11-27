@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="40" y1="25" x2="400" y2="278" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#344F9F"/>
+      <stop offset="1" stop-color="#7889E8"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="424" height="284" rx="34" fill="url(#bg)"/>
+  <circle cx="367" cy="63" r="37" fill="#FFE191" fill-opacity=".22"/>
+  <circle cx="76" cy="238" r="52" fill="#C4F6E5" fill-opacity=".16"/>
+  <rect x="75" y="48" width="190" height="202" rx="18" fill="#fff" fill-opacity=".96"/>
+  <rect x="98" y="72" width="85" height="85" rx="42.5" fill="#DCE9FF"/>
+  <circle cx="140" cy="105" r="23" fill="#F0BD9B"/>
+  <path d="M117 103c1-20 10-31 24-31s23 11 24 31c-11-5-18-13-21-19-5 9-14 15-27 19Z" fill="#354668"/>
+  <path d="M107 149c5-20 17-30 33-30s28 10 33 30" fill="#627BE0"/>
+  <path d="M198 89h43M198 106h32M99 183h143M99 201h112M99 219h124" stroke="#CCD8EA" stroke-linecap="round" stroke-width="7"/>
+  <circle cx="318" cy="157" r="59" fill="#fff" fill-opacity=".15" stroke="#D7FFEF" stroke-width="3"/>
+  <path d="M318 130v54m-27-27h54" stroke="#fff" stroke-linecap="round" stroke-width="10"/>
+  <path d="m294 218 16 16 33-37" stroke="#8AFFD2" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+  <text x="220" y="278" fill="#F2F5FF" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="2" text-anchor="middle">STUDENT PROFILE &amp; FACE PHOTOS</text>
+</svg>

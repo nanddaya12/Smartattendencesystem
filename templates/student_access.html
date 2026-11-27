@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Student Login - Smart Attendance System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v=3) }}"/>
+  <style>
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; display: grid; place-items: center; margin: 0; padding: 20px; background: radial-gradient(ellipse at 12% 10%, #d8f3ef, transparent 36%), radial-gradient(ellipse at 94% 90%, #fff0cf, transparent 34%), #f3f7fb; color: #17324d; font-family: Arial, sans-serif; }
+    main { width: min(100%, 460px); padding: 30px; border: 1px solid #dce8ef; border-radius: 18px; background: #fff; box-shadow: 0 14px 38px #234e6415; }
+    h1 { margin: 0 0 8px; color: #126b78; font-size: 25px; }
+    p { color: #577086; line-height: 1.55; }
+    form { display: grid; gap: 15px; margin-top: 22px; }
+    label { display: grid; gap: 7px; color: #31546a; font-size: 14px; font-weight: 700; }
+    input { width: 100%; padding: 12px; border: 1px solid #cadbe4; border-radius: 9px; background: #fbfdff; color: #203c52; font: inherit; }
+    input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #f4bd55; outline-offset: 2px; }
+    button, .link { display: inline-block; border: 0; border-radius: 9px; padding: 12px 16px; background: linear-gradient(120deg, #078b8e, #2877be); color: #fff; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+    .link { margin-top: 18px; background: #edf6f7; color: #315b71; }
+    .notice { padding: 12px; border: 1px solid #ffdfb3; border-radius: 9px; background: #fff4df; color: #8b4b0d; }
+    .privacy { padding: 10px 12px; border-radius: 9px; background: #eaf7f2; color: #286252; font-size: 13px; }
+    .face-login { margin: 22px 0; padding: 16px; border: 1px solid #dce8ef; border-radius: 12px; background: #f8fbfd; }
+    .face-login h2 { margin: 0; color: #31546a; font-size: 18px; }
+    .face-login p { margin: 8px 0 14px; font-size: 13px; }
+    .camera-preview { display: block; width: 100%; min-height: 170px; max-height: 280px; margin: 12px 0; border-radius: 10px; background: #152d40; object-fit: cover; transform: scaleX(-1); }
+    .camera-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .camera-actions button { flex: 1; min-width: 130px; }
+    button.secondary { background: #e7eef3; color: #31546a; }
+    button:disabled { cursor: wait; opacity: .65; }
+    .face-status { min-height: 20px; margin: 12px 0 0 !important; color: #31546a; font-size: 13px; }
+    .separator { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: #71869a; font-size: 12px; }
+    .separator::before, .separator::after { height: 1px; flex: 1; background: #dce8ef; content: ""; }
+    @media (max-width: 480px) { main { padding: 23px; } }
+  </style>
+</head>
+<body class="student-login">
+  <main>
+    <img class="access-art" src="{{ url_for('static', filename='illustrations/student-enrollment.svg') }}" alt="Student profile illustration"/>
+    <h1>Student Attendance</h1>
+    <p>Choose face sign-in or use your registered roll number and CNIC.</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="notice {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    <section class="face-login" aria-labelledby="face-login-heading">
+      <h2 id="face-login-heading">Sign in with your face</h2>
+      <p>Allow camera access, face forward, and use good lighting. Camera frames are checked for sign-in and are not saved.</p>
+      <video id="student-camera" class="camera-preview" autoplay muted playsinline hidden></video>
+      <div class="camera-actions">
+        <button type="button" id="start-camera">Start camera</button>
+        <button type="button" id="face-sign-in" disabled>Verify my face</button>
+        <button type="button" id="stop-camera" class="secondary" hidden>Stop camera</button>
+      </div>
+      <p id="face-status" class="face-status" role="status" aria-live="polite">Face sign-in requires camera permission and a registered face photo.</p>
+    </section>
+    <div class="separator" aria-hidden="true">OR SIGN IN WITH YOUR DETAILS</div>
+    <form method="post" action="{{ url_for('student_access') }}">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"/>
+      <label>Roll Number
+        <input name="roll_no" required maxlength="30" autocomplete="username" placeholder="For example, 22SW056"/>
+      </label>
+      <label>CNIC
+        <input name="cnic" required inputmode="numeric" autocomplete="off" pattern="[0-9]{5}-?[0-9]{7}-?[0-9]{1}" minlength="13" maxlength="15" placeholder="For example, 12345-1234567-1"/>
+      </label>
+      <p class="privacy">Your CNIC is used only to verify your student account. It is not shown on your attendance page.</p>
+      <button type="submit">View My Attendance</button>
+    </form>
+    <a class="link" href="{{ url_for('teacher_access') }}">Teacher login</a>
+  </main>
+  <script>
+    (function () {
+      const video = document.getElementById('student-camera');
+      const startButton = document.getElementById('start-camera');
+      const verifyButton = document.getElementById('face-sign-in');
+      const stopButton = document.getElementById('stop-camera');
+      const status = document.getElementById('face-status');
+      let stream = null;
+
+      function stopCamera() {
+        if (stream) {
+          stream.getTracks().forEach(function (track) { track.stop(); });
+          stream = null;
+        }
+        video.srcObject = null;
+        video.hidden = true;
+        verifyButton.disabled = true;
+        stopButton.hidden = true;
+        startButton.disabled = false;
+      }
+
+      startButton.addEventListener('click', async function () {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          status.textContent = 'This browser cannot access a camera. Use roll number and CNIC instead.';
+          return;
+        }
+        startButton.disabled = true;
+        status.textContent = 'Waiting for camera permission…';
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user' },
+            audio: false
+          });
+          video.srcObject = stream;
+          video.hidden = false;
+          stopButton.hidden = false;
+          verifyButton.disabled = false;
+          status.textContent = 'Camera ready. Center your face and select Verify my face.';
+        } catch (error) {
+          startButton.disabled = false;
+          status.textContent = 'Camera could not be started. Allow camera access or use roll number and CNIC.';
+        }
+      });
+
+      stopButton.addEventListener('click', stopCamera);
+
+      verifyButton.addEventListener('click', async function () {
+        if (!stream || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+          status.textContent = 'Wait for the camera preview, then try again.';
+          return;
+        }
+
+        verifyButton.disabled = true;
+        startButton.disabled = true;
+        status.textContent = 'Checking three camera frames…';
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext('2d');
+        const formData = new FormData();
+        formData.append('_csrf_token', {{ csrf_token()|tojson }});
+
+        try {
+          for (let index = 0; index < 3; index += 1) {
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const frame = await new Promise(function (resolve) {
+              canvas.toBlob(resolve, 'image/jpeg', 0.85);
+            });
+            if (!frame) {
+              throw new Error('Could not capture a camera frame.');
+            }
+            formData.append('frames', frame, 'camera-frame.jpg');
+            if (index < 2) {
+              await new Promise(function (resolve) { window.setTimeout(resolve, 300); });
+            }
+          }
+
+          const response = await fetch({{ url_for('student_face_login')|tojson }}, {
+            method: 'POST',
+            body: formData,
+            credentials: 'same-origin'
+          });
+          const result = await response.json();
+          if (!response.ok) {
+            status.textContent = result.error || 'Face sign-in failed. Use roll number and CNIC instead.';
+            verifyButton.disabled = false;
+            startButton.disabled = false;
+            return;
+          }
+          stopCamera();
+          window.location.assign(result.redirect);
+        } catch (error) {
+          status.textContent = error.message || 'Face sign-in could not be completed. Use roll number and CNIC instead.';
+          verifyButton.disabled = false;
+          startButton.disabled = false;
+        }
+      });
+
+      window.addEventListener('pagehide', stopCamera);
+    }());
+  </script>
+</body>
+</html>
