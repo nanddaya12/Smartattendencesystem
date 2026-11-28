@@ -1,8 +1,20 @@
 import os
 
-# Unicode sorunu yaşamamak için sabit İngilizce bir yol kullan
-APP_FOLDER = r"C:\FaceRecognitionApp"
-os.makedirs(APP_FOLDER, exist_ok=True)
+import os
+import tempfile
+
+# Use local data folder or temp directory when running in read-only / serverless cloud environments
+if os.name == 'nt':
+    APP_FOLDER = r"C:\FaceRecognitionApp"
+    try:
+        os.makedirs(APP_FOLDER, exist_ok=True)
+    except OSError:
+        APP_FOLDER = os.path.join(tempfile.gettempdir(), "FaceRecognitionApp")
+        os.makedirs(APP_FOLDER, exist_ok=True)
+else:
+    APP_FOLDER = os.path.join(tempfile.gettempdir(), "FaceRecognitionApp")
+    os.makedirs(APP_FOLDER, exist_ok=True)
+
 
 # Ortak yollar
 FACES_DIR = os.path.join(APP_FOLDER, "faces_temp")
